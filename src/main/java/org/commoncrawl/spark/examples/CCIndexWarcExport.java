@@ -140,7 +140,7 @@ public class CCIndexWarcExport extends CCIndexExport {
 							GetObjectRequest.builder()
 									.bucket(COMMON_CRAWL_BUCKET)
 									.key(filename)
-									.range(range.toString())
+									.range(range)
 									.build(),
 							ResponseTransformer.toBytes())
 					.asByteArray();
