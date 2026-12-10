@@ -144,6 +144,11 @@ public class CCIndexWarcExport extends CCIndexExport {
 									.build(),
 							ResponseTransformer.toBytes())
 					.asByteArray();
+			if (bytes.length != length) {
+				LOG.error("Short read s3://{}/{} ({}): got {} of {} bytes",
+						COMMON_CRAWL_BUCKET, filename, range, bytes.length, length);
+				return null;
+			}
 			return bytes;
 		} catch (SdkClientException | S3Exception e) {
 			LOG.error("Failed to fetch s3://{}/{} ({}): {}", COMMON_CRAWL_BUCKET, filename, range, e.getMessage(), e);
