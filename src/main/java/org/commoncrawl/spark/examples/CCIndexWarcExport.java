@@ -205,20 +205,23 @@ public class CCIndexWarcExport extends CCIndexExport {
 					.toBuilder()
 					.maxAttempts(maxS3RetryAttempts)
 					.build();
-			S3Client s3 = S3Client.builder()
+
+			try (S3Client s3 = S3Client.builder()
 					.region(Region.US_EAST_1)
 					.overrideConfiguration(o -> o.retryStrategy(strategy))
-					.build();
-			while (rows.hasNext()) {
-				Row row = rows.next();
-				String url = row.getString(0);
-				String filename = row.getString(1);
-				int offset = row.getInt(2);
-				int length = row.getInt(3);
-				LOG.info("Fetching WARC record {} {} {} for {}", filename, offset, length, url);
-				byte[] bytes = getCCWarcRecord(s3, filename, offset, length);
-				if (bytes != null) {
-					reslist.add(new scala.Tuple2<Text, byte[]>(new Text(url), bytes));
+					.build()
+			) {
+				while (rows.hasNext()) {
+					Row row = rows.next();
+					String url = row.getString(0);
+					String filename = row.getString(1);
+					int offset = row.getInt(2);
+					int length = row.getInt(3);
+					LOG.info("Fetching WARC record {} {} {} for {}", filename, offset, length, url);
+					byte[] bytes = getCCWarcRecord(s3, filename, offset, length);
+					if (bytes != null) {
+						reslist.add(new scala.Tuple2<Text, byte[]>(new Text(url), bytes));
+					}
 				}
 			}
 			return reslist.iterator();
