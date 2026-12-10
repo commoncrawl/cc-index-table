@@ -137,16 +137,17 @@ public class CCIndexWarcExport extends CCIndexExport {
 		try {
 			byte[] bytes = s3
 					.getObject(
-							GetObjectRequest.builder()
-									.bucket(COMMON_CRAWL_BUCKET)
-									.key(filename)
-									.range(range)
-									.build(),
+							GetObjectRequest.builder().bucket(COMMON_CRAWL_BUCKET).key(filename).range(range).build(),
 							ResponseTransformer.toBytes())
 					.asByteArray();
 			if (bytes.length != length) {
-				LOG.error("Short read s3://{}/{} ({}): got {} of {} bytes",
-						COMMON_CRAWL_BUCKET, filename, range, bytes.length, length);
+				LOG.error(
+						"Short read s3://{}/{} ({}): got {} of {} bytes",
+						COMMON_CRAWL_BUCKET,
+						filename,
+						range,
+						bytes.length,
+						length);
 				return null;
 			}
 			return bytes;
@@ -209,8 +210,7 @@ public class CCIndexWarcExport extends CCIndexExport {
 			try (S3Client s3 = S3Client.builder()
 					.region(Region.US_EAST_1)
 					.overrideConfiguration(o -> o.retryStrategy(strategy))
-					.build()
-			) {
+					.build()) {
 				while (rows.hasNext()) {
 					Row row = rows.next();
 					String url = row.getString(0);
